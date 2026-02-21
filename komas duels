@@ -1,0 +1,163 @@
+-- KOMA HUB v3.0 | HEKWAS STYLE | GALAXY EDITION
+local LP = game.Players.LocalPlayer
+local RS = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local Mouse = LP:GetMouse()
+
+local cfg = {
+    sOn = false, sVal = 30, stOn = false, stS = 24, reach = 45,
+    spOn = false, spVal = 100, aimOn = false, aimR = 60,
+    unw = false, jump = false, gal = false, sky = false, antiR = true
+}
+
+-- --- HEKWAS STYLE UI ENGINE ---
+local G = Instance.new("ScreenGui", game.CoreGui)
+local Main = Instance.new("Frame", G)
+Main.Size, Main.Position = UDim2.new(0, 550, 0, 400), UDim2.new(0.35, 0, 0.3, 0)
+Main.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
+Main.BorderSizePixel = 0
+Main.Active, Main.Draggable = true, true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+
+-- Neon Border
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color, Stroke.Thickness = Color3.fromRGB(180, 50, 255), 2
+
+-- BAL OLDALI IKONSÁV (SIDEBAR)
+local Side = Instance.new("Frame", Main)
+Side.Size, Side.Position = UDim2.new(0, 60, 1, 0), UDim2.new(0, 0, 0, 0)
+Side.BackgroundColor3 = Color3.fromRGB(12, 12, 18)
+Instance.new("UICorner", Side).CornerRadius = UDim.new(0, 8)
+
+local function AddIcon(txt, pos)
+    local i = Instance.new("TextLabel", Side)
+    i.Size, i.Position = UDim2.new(1, 0, 0, 60), UDim2.new(0, 0, 0, pos)
+    i.Text, i.TextColor3, i.TextSize = txt, Color3.fromRGB(180, 50, 255), 20
+    i.Font, i.BackgroundTransparency = "GothamBold", 1
+end
+AddIcon("V", 20) AddIcon("X", 80) AddIcon("Q", 140) AddIcon("N", 200)
+
+-- KÖZÉPSŐ TARTALOM
+local Content = Instance.new("ScrollingFrame", Main)
+Content.Size, Content.Position = UDim2.new(1, -80, 1, -40), UDim2.new(0, 70, 0, 20)
+Content.BackgroundTransparency, Content.ScrollBarThickness = 1, 0
+local Layout = Instance.new("UIListLayout", Content)
+Layout.Padding = UDim.new(0, 10)
+
+-- --- HEKWAS TOGGLES & SLIDERS ---
+local function CreateToggle(name, key, cb)
+    local f = Instance.new("Frame", Content)
+    f.Size, f.BackgroundTransparency = UDim2.new(0.95, 0, 0, 45), 1
+    
+    local l = Instance.new("TextLabel", f)
+    l.Size, l.Text = UDim2.new(0.7, 0, 1, 0), name.." ["..key.."]"
+    l.TextColor3, l.Font, l.TextXAlignment = Color3.new(1,1,1), "GothamBold", "Left"
+    l.BackgroundTransparency = 1
+
+    local b = Instance.new("TextButton", f)
+    b.Size, b.Position = UDim2.new(0, 45, 0, 22), UDim2.new(0.85, 0, 0.25, 0)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    b.Text = ""
+    Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+    
+    local dot = Instance.new("Frame", b)
+    dot.Size, dot.Position = UDim2.new(0, 16, 0, 16), UDim2.new(0.1, 0, 0.15, 0)
+    dot.BackgroundColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+    local act = false
+    local function t()
+        act = not act
+        cb(act)
+        dot:TweenPosition(act and UDim2.new(0.55, 0, 0.15, 0) or UDim2.new(0.1, 0, 0.15, 0), "Out", "Quad", 0.15, true)
+        b.BackgroundColor3 = act and Color3.fromRGB(180, 50, 255) or Color3.fromRGB(30, 30, 40)
+    end
+    b.MouseButton1Click:Connect(t)
+    UIS.InputBegan:Connect(function(i,p) if not p and i.KeyCode == Enum.KeyCode[key] then t() end end)
+end
+
+local function CreateSlider(name, min, max, def, cb)
+    local f = Instance.new("Frame", Content)
+    f.Size, f.BackgroundTransparency = UDim2.new(0.95, 0, 0, 50), 1
+    local l = Instance.new("TextLabel", f)
+    l.Size, l.Text = UDim2.new(1, 0, 0, 20), name..": "..def
+    l.TextColor3, l.Font, l.BackgroundTransparency = Color3.new(0.8,0.8,0.8), "Gotham", 1
+    l.TextXAlignment = "Left"
+
+    local s = Instance.new("Frame", f)
+    s.Size, s.Position, s.BackgroundColor3 = UDim2.new(1, 0, 0, 4), UDim2.new(0, 0, 0.75, 0), Color3.fromRGB(40, 40, 50)
+    local fill = Instance.new("Frame", s)
+    fill.Size, fill.BackgroundColor3 = UDim2.new((def-min)/(max-min), 0, 1, 0), Color3.fromRGB(180, 50, 255)
+    local btn = Instance.new("TextButton", s) btn.Size, btn.BackgroundTransparency, btn.Text = UDim2.new(1,0,1,0), 1, ""
+    btn.MouseButton1Down:Connect(function()
+        local m = Mouse.Move:Connect(function()
+            local p = math.clamp((Mouse.X - s.AbsolutePosition.X) / s.AbsoluteSize.X, 0, 1)
+            local v = math.floor(min + (max-min)*p)
+            fill.Size, l.Text = UDim2.new(p,0,1,0), name..": "..v cb(v)
+        end)
+        local r; r = UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then m:Disconnect() r:Disconnect() end end)
+    end)
+end
+
+-- --- FEATURES LOAD ---
+CreateToggle("Speed Boost", "V", function(v) cfg.sOn = v end)
+CreateSlider("Boost Speed", 1, 62, 30, function(v) cfg.sVal = v end)
+
+CreateToggle("Auto Steal", "X", function(v) cfg.stOn = v end)
+CreateSlider("Steal Speed", 1, 31, 24, function(v) cfg.stS = v end)
+
+CreateToggle("Ghost Spin", "N", function(v) cfg.spOn = v end)
+CreateSlider("Spin Speed", 1, 3000, 100, function(v) cfg.spVal = v end)
+
+CreateToggle("Bat Aimbot", "Q", function(v) cfg.aimOn = v end)
+CreateToggle("Galaxy Sky Bright", "L", function(v) 
+    game.Lighting.ExposureCompensation = v and 1.5 or 0
+    game.Lighting.Bloom.Intensity = v and 4 or 1
+end)
+
+CreateToggle("Anti Ragdoll", "P", function(v) cfg.antiR = v end)
+
+-- --- HEKWAS ENGINE (STABLE & FAST) ---
+RS.Stepped:Connect(function()
+    local c = LP.Character local r = c and c:FindFirstChild("HumanoidRootPart") local h = c and c:FindFirstChild("Humanoid")
+    if r and h then
+        -- Spin (Stabilizált)
+        if cfg.spOn then h.AutoRotate = false r.CFrame = r.CFrame * CFrame.Angles(0, math.rad(cfg.spVal/12), 0) else h.AutoRotate = true end
+        
+        -- Movement (Lerp Bypass)
+        if h.MoveDirection.Magnitude > 0 then
+            local s = cfg.stOn and cfg.stS or (cfg.sOn and cfg.sVal or 0)
+            if s > 0 then r.CFrame = r.CFrame:Lerp(r.CFrame + (h.MoveDirection * s), 0.08) end
+        end
+
+        -- Bat Aim
+        if cfg.aimOn then
+            local target, dist = nil, cfg.aimR
+            for _, p in pairs(game.Players:GetPlayers()) do
+                if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local d = (r.Position - p.Character.HumanoidRootPart.Position).Magnitude
+                    if d < dist then target = p.Character.HumanoidRootPart dist = d end
+                end
+            end
+            if target then r.CFrame = CFrame.new(r.Position, Vector3.new(target.Position.X, r.Position.Y, target.Position.Z)) end
+        end
+
+        if cfg.antiR then h:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false) h:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) end
+    end
+end)
+
+-- AUTO STEAL LOGIC
+task.spawn(function()
+    while task.wait(0.05) do
+        if cfg.stOn and LP.Character then
+            pcall(function()
+                for _, v in pairs(workspace:GetChildren()) do
+                    local cd = v:FindFirstChildOfClass("ClickDetector") or (v:FindFirstChild("Handle") and v.Handle:FindFirstChildOfClass("ClickDetector"))
+                    if cd and (LP.Character.HumanoidRootPart.Position - (v:IsA("Model") and v:GetModelCFrame().Position or v.Position)).Magnitude < cfg.reach then
+                        fireclickdetector(cd)
+                    end
+                end
+            end)
+        end
+    end
+end)
